@@ -41,7 +41,7 @@ module.exports = {
   // Company block at the top of every PDF
   company: {
     name: process.env.COMPANY_NAME || 'THG Nutrition',
-    team: process.env.COMPANY_TEAM || 'THG Nutrition Production Team',
+    team: process.env.COMPANY_TEAM || 'THG Nutrition Marketing Operations',
     email: process.env.COMPANY_EMAIL || 'marketing_ops_nutrition@thg.com',
   },
   defaultNotes:
