@@ -141,7 +141,7 @@ module.exports = async function build(item, subitems) {
         {
           columns: [
             { 
-              text: 'Phone Number: 0161 515 5444  |  Email: thgnutrition_production@thg.com', 
+              text: 'Phone Number: 0161 515 5444  |  Email: marketing_ops_nutrition@thg.com', 
               color: '#64748b',
               fontSize: 8,
               lineHeight: 1.3,
@@ -157,7 +157,7 @@ module.exports = async function build(item, subitems) {
           ],
         },
         {
-          text: 'THG Nutrition Production & Planning Team',
+          text: 'THG Nutrition Marketing Operations',
           color: '#64748b',
           fontSize: 8,
           alignment: 'center',

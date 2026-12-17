@@ -49,7 +49,7 @@ module.exports = async function build(item, subitems) {
         {
           columns: [
             { 
-              text: 'THG Nutrition Production & Planning Team', 
+              text: 'THG Nutrition Marketing Operations', 
               color: '#64748b',
               fontSize: 8,
               margin: [40, 0, 0, 0]
