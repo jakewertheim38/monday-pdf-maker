@@ -10,7 +10,7 @@ const demoQuote = {
   id: '3225120381',
   name: 'Twilight & Plum Social',
   team: 'Social',
-  quoteType: 'Production & Planning Quote',
+  quoteType: 'Marketing Ops Quote',
   quoteDate: null,
   jobNo: 'PROD-025',
   versionNo: null,

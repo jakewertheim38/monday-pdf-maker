@@ -9,7 +9,7 @@ Two sets of PDFs, one app:
 
 # Production Quotes
 
-This app generates the **Production & Planning Quote** and **Spend Summary** PDFs from your
+This app generates the **Marketing Ops Quote** and **Spend Summary** PDFs from your
 Vibe app. It runs on the server as a monday automation, so there's no watermark and nobody
 has to open the app and click download. The PDF is attached straight to the item.
 
