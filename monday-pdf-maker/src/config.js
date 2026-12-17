@@ -42,7 +42,7 @@ module.exports = {
   company: {
     name: process.env.COMPANY_NAME || 'THG Nutrition',
     team: process.env.COMPANY_TEAM || 'THG Nutrition Production Team',
-    email: process.env.COMPANY_EMAIL || 'thgnutrition_production@thg.com',
+    email: process.env.COMPANY_EMAIL || 'marketing_ops_nutrition@thg.com',
   },
   defaultNotes:
     process.env.DEFAULT_NOTES ||
