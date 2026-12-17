@@ -1,6 +1,6 @@
 // Ported from CallSheetGenerator.jsx in the Vibe app. The layout code below is unchanged;
 // only the browser-specific parts (download/upload) were removed.
-const { MYPROTEIN_TEAL, formatDateUK, formatTime, processWeatherText, weatherBlock, imageToBase64 } = require('../helpers');
+const { rosterColumns, fmtT, MYPROTEIN_TEAL, formatDateUK, formatTime, processWeatherText, weatherBlock, imageToBase64 } = require('../helpers');
 
 // Vertical space between stacked cards in the call sheet header (both side columns)
 const HEADER_CARD_GAP = 8;
@@ -53,24 +53,23 @@ module.exports = async function build(item, subitems) {
     mapDataUrl3 = await imageToBase64(item.mapImage3[0].url);
   }
 
-  const crewRows = subitems
-    .filter(s => s.crewTalent === 'Crew')
-    .map(s => [
-      s.position || '', 
-      s.name1 || '', 
-      s.callSheetNote || '',
-      s.email?.email || '', 
-      s.callTime ? formatTime(s.callTime.hour, s.callTime.minute) : ''
-    ]);
+  const crewTable = rosterColumns([
+    { label: 'CREW POSITION', get: s => s.position, width: 20, required: true },
+    { label: 'NAME', get: s => s.name1, width: 20, required: true },
+    { label: 'CALL SHEET NOTE', get: s => s.callSheetNote, width: 20 },
+    { label: 'EMAIL', get: s => s.email?.email, width: 25 },
+    { label: 'CALL TIME', get: s => fmtT(s.callTime), width: 15 },
+    { label: 'WRAP TIME', get: s => fmtT(s.wrapTime), width: 15 },
+  ], subitems.filter(s => s.crewTalent === 'Crew'));
+  const crewRows = crewTable.rows;
 
-  const talentRows = subitems
-    .filter(s => s.crewTalent === 'Talent')
-    .map(s => [
-      s.name1 || '', 
-      s.callSheetNote || '',
-      s.callTime ? formatTime(s.callTime.hour, s.callTime.minute) : '', 
-      s.wrapTime ? formatTime(s.wrapTime.hour, s.wrapTime.minute) : ''
-    ]);
+  const talentTable = rosterColumns([
+    { label: 'Talent Name', get: s => s.name1, width: 25, required: true },
+    { label: 'Call Sheet Note', get: s => s.callSheetNote, width: 25 },
+    { label: 'Talent Call Time', get: s => fmtT(s.callTime), width: 25 },
+    { label: 'Talent Wrap Time', get: s => fmtT(s.wrapTime), width: 25 },
+  ], subitems.filter(s => s.crewTalent === 'Talent'));
+  const talentRows = talentTable.rows;
 
   const docDefinition = {
     pageSize: 'A4',
@@ -451,16 +450,10 @@ module.exports = async function build(item, subitems) {
           {
             table: {
               headerRows: 1,
-              widths: ['20%', '20%', '20%', '25%', '15%'],
+              widths: crewTable.widths,
               body: [
-                [
-                  { text: 'CREW POSITION', bold: true, fillColor: '#dcfce7', fontSize: 8, border: [false, false, false, false] },
-                  { text: 'NAME', bold: true, fillColor: '#dcfce7', fontSize: 8, border: [false, false, false, false] },
-                  { text: 'CALL SHEET NOTE', bold: true, fillColor: '#dcfce7', fontSize: 8, border: [false, false, false, false] },
-                  { text: 'EMAIL', bold: true, fillColor: '#dcfce7', fontSize: 8, border: [false, false, false, false] },
-                  { text: 'CALL TIME', bold: true, fillColor: '#dcfce7', fontSize: 8, border: [false, false, false, false] },
-                ],
-                ...(crewRows.length ? crewRows.map((row, idx) => row.map(cell => ({ text: cell, fontSize: 8, fillColor: idx % 2 === 0 ? 'white' : '#f8fafc', border: [false, false, false, false] }))) : [[{ text: '', fillColor: '#f8fafc', border: [false, false, false, false] }, { text: '', fillColor: '#f8fafc', border: [false, false, false, false] }, { text: '', fillColor: '#f8fafc', border: [false, false, false, false] }, { text: '', fillColor: '#f8fafc', border: [false, false, false, false] }, { text: '', fillColor: '#f8fafc', border: [false, false, false, false] }]]),
+                crewTable.headers.map(h => ({ text: h, bold: true, fillColor: '#dcfce7', fontSize: 8, border: [false, false, false, false] })),
+                ...(crewRows.length ? crewRows.map((row, idx) => row.map(cell => ({ text: cell, fontSize: 8, fillColor: idx % 2 === 0 ? 'white' : '#f8fafc', border: [false, false, false, false] }))) : [crewTable.headers.map(() => ({ text: '', fillColor: '#f8fafc', border: [false, false, false, false] }))]),
               ],
             },
             layout: { 
@@ -490,15 +483,10 @@ module.exports = async function build(item, subitems) {
           {
             table: {
               headerRows: 1,
-              widths: ['25%', '25%', '25%', '25%'],
+              widths: talentTable.widths,
               body: [
-                [
-                  { text: 'Talent Name', bold: true, fillColor: '#f1f5f9', fontSize: 8, border: [false, false, false, false] },
-                  { text: 'Call Sheet Note', bold: true, fillColor: '#f1f5f9', fontSize: 8, border: [false, false, false, false] },
-                  { text: 'Talent Call Time', bold: true, fillColor: '#f1f5f9', fontSize: 8, border: [false, false, false, false] },
-                  { text: 'Talent Wrap Time', bold: true, fillColor: '#f1f5f9', fontSize: 8, border: [false, false, false, false] },
-                ],
-                ...(talentRows.length ? talentRows.map((row, idx) => row.map(cell => ({ text: cell, fontSize: 8, fillColor: idx % 2 === 0 ? 'white' : '#f8fafc', border: [false, false, false, false] }))) : [[{ text: '', fillColor: '#f8fafc', border: [false, false, false, false] }, { text: '', fillColor: '#f8fafc', border: [false, false, false, false] }, { text: '', fillColor: '#f8fafc', border: [false, false, false, false] }, { text: '', fillColor: '#f8fafc', border: [false, false, false, false] }]]),
+                talentTable.headers.map(h => ({ text: h, bold: true, fillColor: '#f1f5f9', fontSize: 8, border: [false, false, false, false] })),
+                ...(talentRows.length ? talentRows.map((row, idx) => row.map(cell => ({ text: cell, fontSize: 8, fillColor: idx % 2 === 0 ? 'white' : '#f8fafc', border: [false, false, false, false] }))) : [talentTable.headers.map(() => ({ text: '', fillColor: '#f8fafc', border: [false, false, false, false] }))]),
               ],
             },
             layout: { 

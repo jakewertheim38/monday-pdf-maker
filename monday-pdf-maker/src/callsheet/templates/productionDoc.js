@@ -1,6 +1,6 @@
 // Ported from ProductionDocumentGenerator.jsx in the Vibe app. The layout code below is unchanged;
 // only the browser-specific parts (download/upload) were removed.
-const { MYPROTEIN_TEAL, formatDateUK, formatTime, processWeatherText, imageToBase64 } = require('../helpers');
+const { rosterColumns, fmtT, MYPROTEIN_TEAL, formatDateUK, formatTime, processWeatherText, imageToBase64 } = require('../helpers');
 
 module.exports = async function build(item, subitems) {
 
@@ -14,21 +14,24 @@ module.exports = async function build(item, subitems) {
   const responsibilityItems = subitems.filter(s => s.resposibility && s.resposibility.trim() !== '');
 
   // Build crew rows (exact structure from CallSheetGenerator)
-  const crewRows = crewItems.map(s => [
-    { text: s.position || '', fontSize: 8 },
-    { text: s.name1 || '', fontSize: 8 },
-    { text: s.callSheetNote || '', fontSize: 8 },
-    { text: s.email?.email || '', fontSize: 8 },
-    { text: s.callTime ? formatTime(s.callTime.hour, s.callTime.minute) : '', fontSize: 8 },
-  ]);
+  const crewTable = rosterColumns([
+    { label: 'CREW POSITION', get: s => s.position, width: 20, required: true },
+    { label: 'NAME', get: s => s.name1, width: 20, required: true },
+    { label: 'CALL SHEET NOTE', get: s => s.callSheetNote, width: 20 },
+    { label: 'EMAIL', get: s => s.email?.email, width: 25 },
+    { label: 'CALL TIME', get: s => fmtT(s.callTime), width: 15 },
+    { label: 'WRAP TIME', get: s => fmtT(s.wrapTime), width: 15 },
+  ], crewItems);
+  const crewRows = crewTable.rows;
 
   // Build talent rows (exact structure from CallSheetGenerator)
-  const talentRows = talentItems.map(s => [
-    { text: s.name1 || '', fontSize: 8 },
-    { text: s.callSheetNote || '', fontSize: 8 },
-    { text: s.callTime ? formatTime(s.callTime.hour, s.callTime.minute) : '', fontSize: 8 },
-    { text: s.wrapTime ? formatTime(s.wrapTime.hour, s.wrapTime.minute) : '', fontSize: 8 },
-  ]);
+  const talentTable = rosterColumns([
+    { label: 'Talent Name', get: s => s.name1, width: 25, required: true },
+    { label: 'Call Sheet Note', get: s => s.callSheetNote, width: 25 },
+    { label: 'Talent Call Time', get: s => fmtT(s.callTime), width: 25 },
+    { label: 'Talent Wrap Time', get: s => fmtT(s.wrapTime), width: 25 },
+  ], talentItems);
+  const talentRows = talentTable.rows;
 
   // Build schedule rows with dynamic columns (exact logic from ScheduleGenerator)
   const allColumns = [
@@ -283,22 +286,10 @@ module.exports = async function build(item, subitems) {
           {
             table: {
               headerRows: 1,
-              widths: ['20%', '20%', '20%', '25%', '15%'],
+              widths: crewTable.widths,
               body: [
-                [
-                  { text: 'CREW POSITION', bold: true, fillColor: '#DCFCE7', fontSize: 8, border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: 'NAME', bold: true, fillColor: '#DCFCE7', fontSize: 8, border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: 'CALL SHEET NOTE', bold: true, fillColor: '#DCFCE7', fontSize: 8, border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: 'EMAIL', bold: true, fillColor: '#DCFCE7', fontSize: 8, border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: 'CALL TIME', bold: true, fillColor: '#DCFCE7', fontSize: 8, border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                ],
-                ...(crewRows.length ? crewRows.map((row, idx) => row.map(cell => ({ ...cell, fillColor: idx % 2 === 0 ? 'white' : '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] }))) : [[
-                  { text: '', fillColor: '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: '', fillColor: '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: '', fillColor: '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: '', fillColor: '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: '', fillColor: '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] }
-                ]]),
+                crewTable.headers.map(h => ({ text: h, bold: true, fillColor: '#DCFCE7', fontSize: 8, border: [false, false, false, false], margin: [4, 4, 4, 4] })),
+                ...(crewRows.length ? crewRows.map((row, idx) => row.map(cell => ({ text: cell, fontSize: 8, fillColor: idx % 2 === 0 ? 'white' : '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] }))) : [crewTable.headers.map(() => ({ text: '', fillColor: '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] }))]),
               ],
             },
             layout: { 
@@ -327,20 +318,10 @@ module.exports = async function build(item, subitems) {
           {
             table: {
               headerRows: 1,
-              widths: ['25%', '25%', '25%', '25%'],
+              widths: talentTable.widths,
               body: [
-                [
-                  { text: 'Talent Name', bold: true, fillColor: '#f1f5f9', fontSize: 8, border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: 'Call Sheet Note', bold: true, fillColor: '#f1f5f9', fontSize: 8, border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: 'Talent Call Time', bold: true, fillColor: '#f1f5f9', fontSize: 8, border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: 'Talent Wrap Time', bold: true, fillColor: '#f1f5f9', fontSize: 8, border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                ],
-                ...(talentRows.length ? talentRows.map((row, idx) => row.map(cell => ({ ...cell, fillColor: idx % 2 === 0 ? 'white' : '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] }))) : [[
-                  { text: '', fillColor: '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: '', fillColor: '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: '', fillColor: '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] },
-                  { text: '', fillColor: '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] }
-                ]]),
+                talentTable.headers.map(h => ({ text: h, bold: true, fillColor: '#f1f5f9', fontSize: 8, border: [false, false, false, false], margin: [4, 4, 4, 4] })),
+                ...(talentRows.length ? talentRows.map((row, idx) => row.map(cell => ({ text: cell, fontSize: 8, fillColor: idx % 2 === 0 ? 'white' : '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] }))) : [talentTable.headers.map(() => ({ text: '', fillColor: '#f8fafc', border: [false, false, false, false], margin: [4, 4, 4, 4] }))]),
               ],
             },
             layout: { 

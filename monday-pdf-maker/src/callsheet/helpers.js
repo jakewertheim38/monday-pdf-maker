@@ -152,4 +152,17 @@ const imageToBase64 = async (url) => {
   }
 };
 
-module.exports = { MYPROTEIN_TEAL, formatDateUK, formatTime, getWeatherIcon, processWeatherText, splitWeather, weatherBlock, imageToBase64 };
+// Builds a roster table from column defs [{label, get(s), width}] and subitems.
+// Columns whose value is empty on every row are dropped (except those marked required).
+const rosterColumns = (defs, items) => {
+  const cols = defs.filter(d => d.required || items.some(s => String(d.get(s) || '').trim() !== ''));
+  const total = cols.reduce((a, c) => a + c.width, 0);
+  return {
+    headers: cols.map(c => c.label),
+    widths: cols.map(c => `${(c.width / total * 100).toFixed(2)}%`),
+    rows: items.map(s => cols.map(c => String(c.get(s) || ''))),
+  };
+};
+const fmtT = (t) => (t ? formatTime(t.hour, t.minute) : '');
+
+module.exports = { rosterColumns, fmtT, MYPROTEIN_TEAL, formatDateUK, formatTime, getWeatherIcon, processWeatherText, splitWeather, weatherBlock, imageToBase64 };
